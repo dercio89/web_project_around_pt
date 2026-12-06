@@ -153,11 +153,11 @@
   user-select: none;
 }
 
-• .popup__button_disabled {
+/*.popup__button_disabled {
   background: gray;
   color: white;
   cursor: not-allowed;
-}
+}*/
 
 @media screen and (max-width: 544px) {
   .popup {

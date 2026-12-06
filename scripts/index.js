@@ -147,7 +147,9 @@ const popups = document.querySelectorAll(".popup");
 
 popups.forEach((popup) => {
   popup.addEventListener("mousedown", (evt) => {
-    closeModal(popup);
+    if (evt.target === evt.currentTarget) {
+      closeModal(popup);
+    }
   });
 });
 
@@ -157,4 +159,42 @@ document.addEventListener("keydown", (evt) => {
       closeModal(popup);
     });
   }
+});
+
+function showInputError(input, message) {
+  const errorElement = document.querySelector(`#${input.id}-error`);
+  errorElement.textContent = message;
+  errorElement.classList.add("popup__error_visible");
+  input.classList.add("popup__input_type_error");
+}
+
+function hideInputError(input) {
+  const errorElement = document.querySelector(`#${input.id}-error`);
+  errorElement.textContent = "";
+  errorElement.classList.remove("popup__error_visible");
+  input.classList.remove("popup__input_type_error");
+}
+
+document.querySelectorAll(".popup__form").forEach((form) => {
+  const inputs = form.querySelectorAll(".popup__input");
+  const button = form.querySelector(".popup__button");
+
+  const toggleButton = () => {
+    button.disabled = !form.checkValidity();
+    button.classList.toggle("popup__button_disabled", !form.checkValidity());
+  };
+
+  inputs.forEach((input) => {
+    input.addEventListener("input", () => {
+      if (!input.validity.valid) {
+        showInputError(input, input.validationMessage);
+      } else {
+        hideInputError(input);
+      }
+      toggleButton();
+    });
+  });
+
+  toggleButton();
+  form.addEventListener("reset", () => setTimeout(toggleButton, 0));
 });
