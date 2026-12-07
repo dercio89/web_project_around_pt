@@ -41,6 +41,7 @@ const newCardForm = document.querySelector("#new-card-form");
 const inputCardName = newCardForm.querySelector(".popup__input_type_card-name");
 const inputCardLink = newCardForm.querySelector(".popup__input_type_url");
 const imagePopup = document.querySelector("#image-popup");
+const editProfileForm = document.querySelector("#edit-profile-form");
 const inputTypeName = document.querySelector(".popup__input_type_name");
 const inputTypeDescription = document.querySelector(
   ".popup__input_type_description",
@@ -50,14 +51,51 @@ const popupImage = imagePopup.querySelector(".popup__image");
 const popupCaption = imagePopup.querySelector(".popup__caption");
 const imagePopupCloseButton = imagePopup.querySelector(".popup__close");
 
+function showInputError(input, message) {
+  const errorElement = document.querySelector(`#${input.id}-error`);
+  errorElement.textContent = message;
+  errorElement.classList.add("popup__error_visible");
+  input.classList.add("popup__input_type_error");
+}
+
+function hideInputError(input) {
+  const errorElement = document.querySelector(`#${input.id}-error`);
+  errorElement.textContent = "";
+  errorElement.classList.remove("popup__error_visible");
+  input.classList.remove("popup__input_type_error");
+}
+
+function toggleButton(form) {
+  const button = form.querySelector(".popup__button");
+  const isValid = form.checkValidity();
+
+  button.disabled = !isValid;
+  button.classList.toggle("popup__button_disabled", !isValid);
+}
+
+function resetFormState(form) {
+  const inputs = form.querySelectorAll(".popup__input");
+  inputs.forEach((input) => {
+    hideInputError(input);
+  });
+  toggleButton(form);
+}
+
 function openModal(modal) {
   modal.classList.add("popup_is-opened");
 }
 
 function closeModal(modal) {
   modal.classList.remove("popup_is-opened");
-}
 
+  const form = modal.querySelector(".popup__form");
+  if (form) {
+    if (form === newCardForm) {
+      form.reset();
+    }
+    resetFormState(form);
+  }
+}
 function getCardElement(
   name = "Lugar sem nome",
   link = "./images/placeholder.jpg",
@@ -131,7 +169,6 @@ function handleCardFormSubmit(evt) {
 
 newCardForm.addEventListener("submit", handleCardFormSubmit);
 
-const editProfileForm = document.querySelector("#edit-profile-form");
 editProfileForm.addEventListener("submit", (evt) => {
   evt.preventDefault();
   profileTitle.textContent = inputTypeName.value;
@@ -156,33 +193,15 @@ popups.forEach((popup) => {
 document.addEventListener("keydown", (evt) => {
   if (evt.key === "Escape") {
     popups.forEach((popup) => {
-      closeModal(popup);
+      if (popup.classList.contains("popup_is-opened")) {
+        closeModal(popup);
+      }
     });
   }
 });
 
-function showInputError(input, message) {
-  const errorElement = document.querySelector(`#${input.id}-error`);
-  errorElement.textContent = message;
-  errorElement.classList.add("popup__error_visible");
-  input.classList.add("popup__input_type_error");
-}
-
-function hideInputError(input) {
-  const errorElement = document.querySelector(`#${input.id}-error`);
-  errorElement.textContent = "";
-  errorElement.classList.remove("popup__error_visible");
-  input.classList.remove("popup__input_type_error");
-}
-
 document.querySelectorAll(".popup__form").forEach((form) => {
   const inputs = form.querySelectorAll(".popup__input");
-  const button = form.querySelector(".popup__button");
-
-  const toggleButton = () => {
-    button.disabled = !form.checkValidity();
-    button.classList.toggle("popup__button_disabled", !form.checkValidity());
-  };
 
   inputs.forEach((input) => {
     input.addEventListener("input", () => {
