@@ -33,9 +33,6 @@ const newCardPopup = document.querySelector("#new-card-popup");
 const addButton = document.querySelector(".profile__add-button");
 const profileTitle = document.querySelector(".profile__title");
 const profileDescription = document.querySelector(".profile__description");
-const newCardCloseButton = document.querySelector(
-  "#new-card-popup .popup__close",
-);
 
 const newCardForm = document.querySelector("#new-card-form");
 const inputCardName = newCardForm.querySelector(".popup__input_type_card-name");
@@ -46,10 +43,9 @@ const inputTypeName = document.querySelector(".popup__input_type_name");
 const inputTypeDescription = document.querySelector(
   ".popup__input_type_description",
 );
-const editProfileCloseButton = editPopup.querySelector(".popup__close");
+
 const popupImage = imagePopup.querySelector(".popup__image");
 const popupCaption = imagePopup.querySelector(".popup__caption");
-const imagePopupCloseButton = imagePopup.querySelector(".popup__close");
 
 function showInputError(input, message) {
   const errorElement = document.querySelector(`#${input.id}-error`);
@@ -139,20 +135,13 @@ initialCards.forEach((card) => {
 
 editButton.addEventListener("click", () => {
   inputTypeName.value = profileTitle.textContent;
+  resetFormState(editProfileForm);
   inputTypeDescription.value = profileDescription.textContent;
   openModal(editPopup);
 });
 
 addButton.addEventListener("click", () => {
   openModal(newCardPopup);
-});
-
-newCardCloseButton.addEventListener("click", () => {
-  closeModal(newCardPopup);
-});
-
-editProfileCloseButton.addEventListener("click", () => {
-  closeModal(editPopup);
 });
 
 function handleCardFormSubmit(evt) {
@@ -163,7 +152,6 @@ function handleCardFormSubmit(evt) {
 
   renderCard(name, link, cardsList);
 
-  newCardForm.reset();
   closeModal(newCardPopup);
 }
 
@@ -176,15 +164,14 @@ editProfileForm.addEventListener("submit", (evt) => {
   closeModal(editPopup);
 });
 
-imagePopupCloseButton.addEventListener("click", () => {
-  closeModal(imagePopup);
-});
-
 const popups = document.querySelectorAll(".popup");
 
 popups.forEach((popup) => {
   popup.addEventListener("mousedown", (evt) => {
-    if (evt.target === evt.currentTarget) {
+    if (
+      evt.target === evt.currentTarget ||
+      evt.target.classList.contains("popup__close")
+    ) {
       closeModal(popup);
     }
   });
@@ -210,10 +197,10 @@ document.querySelectorAll(".popup__form").forEach((form) => {
       } else {
         hideInputError(input);
       }
-      toggleButton();
+      toggleButton(form);
     });
   });
 
-  toggleButton();
+  toggleButton(form);
   form.addEventListener("reset", () => setTimeout(toggleButton, 0));
 });
