@@ -202,5 +202,5 @@ document.querySelectorAll(".popup__form").forEach((form) => {
   });
 
   toggleButton(form);
-  form.addEventListener("reset", () => setTimeout(toggleButton, 0));
+  form.addEventListener("reset", () => setTimeout(() => toggleButton(form), 0));
 });
